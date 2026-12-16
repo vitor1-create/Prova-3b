@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Tela Principal</title>
+</head>
+<body>
+    <h2>Tela Principal</h2>
+    <p><a href="veiculos.html">Cadastro de Veículos</a></p>
+    <button type="button" onclick="sair()">Logout</button>
+
+    <script>
+        if (document.cookie.indexOf("token=") == -1) {
+            window.location.href = "login.html";
+        }
+
+        function sair() {
+            document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+</html>

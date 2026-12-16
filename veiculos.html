@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Veículos</title>
+</head>
+<body>
+    <h2>Cadastro e Gerenciamento de Veículos</h2>
+
+    <form>
+        <label>Chassi:</label><br>
+        <input type="text" id="chassi"><br><br>
+
+        <label>Modelo:</label><br>
+        <input type="text" id="modelo"><br><br>
+
+        <label>Ano de Fabricação:</label><br>
+        <input type="number" id="ano"><br><br>
+
+        <label>Marca do Veículo:</label><br>
+        <select id="marca">
+            <option value="Toyota">Toyota</option>
+            <option value="Volkswagen">Volkswagen</option>
+            <option value="Ford">Ford</option>
+            <option value="Honda">Honda</option>
+            <option value="Hyundai">Hyundai</option>
+            <option value="Chevrolet">Chevrolet</option>
+            <option value="Nissan">Nissan</option>
+            <option value="BMW">BMW</option>
+            <option value="Mercedes-Benz">Mercedes-Benz</option>
+            <option value="Kia">Kia</option>
+        </select><br><br>
+
+        <button type="button" onclick="listar()">LISTAR</button>
+        <button type="button" onclick="inserir()">INSERIR</button>
+        <button type="button" onclick="atualizar()">ATUALIZAR</button>
+        <button type="button" onclick="alterar()">ALTERAR</button>
+        <button type="button" onclick="excluir()">EXCLUIR</button>
+    </form>
+
+    <h3>Lista de Veículos:</h3>
+    <div id="resultado"></div>
+
+    <script>
+        if (document.cookie.indexOf("token=") == -1) {
+            window.location.href = "login.html";
+        }
+
+        var url = "http://localhost:3000/veiculos";
+
+        function listar() {
+            fetch(url, { method: "GET" })
+                .then(function(resposta) {
+                    return resposta.json();
+                })
+                .then(function(dados) {
+                    var html = "";
+                    for (var i = 0; i < dados.length; i++) {
+                        html += "<p><b>Chassi:</b> " + dados[i].chassi + 
+                                " | <b>Modelo:</b> " + dados[i].modelo + 
+                                " | <b>Ano:</b> " + dados[i].ano + 
+                                " | <b>Marca:</b> " + dados[i].marca + "</p>";
+                    }
+                    document.getElementById("resultado").innerHTML = html;
+                });
+        }
+
+        function inserir() {
+            var veiculo = {
+                chassi: document.getElementById("chassi").value,
+                modelo: document.getElementById("modelo").value,
+                ano: document.getElementById("ano").value,
+                marca: document.getElementById("marca").value
+            };
+
+            fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(veiculo)
+            })
+            .then(function(resposta) {
+                return resposta.json();
+            })
+            .then(function(dados) {
+                alert(dados.mensagem);
+                listar();
+            });
+        }
+
+        function atualizar() {
+            var chassi = document.getElementById("chassi").value;
+            var veiculo = {
+                chassi: chassi,
+                modelo: document.getElementById("modelo").value,
+                ano: document.getElementById("ano").value,
+                marca: document.getElementById("marca").value
+            };
+
+            fetch(url + "/" + chassi, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(veiculo)
+            })
+            .then(function(resposta) {
+                return resposta.json();
+            })
+            .then(function(dados) {
+                alert(dados.mensagem);
+                listar();
+            });
+        }
+
+        function alterar() {
+            var chassi = document.getElementById("chassi").value;
+            var veiculo = {
+                modelo: document.getElementById("modelo").value
+            };
+
+            fetch(url + "/" + chassi, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(veiculo)
+            })
+            .then(function(resposta) {
+                return resposta.json();
+            })
+            .then(function(dados) {
+                alert(dados.mensagem);
+                listar();
+            });
+        }
+
+        function excluir() {
+            var chassi = document.getElementById("chassi").value;
+
+            fetch(url + "/" + chassi, {
+                method: "DELETE"
+            })
+            .then(function(resposta) {
+                return resposta.json();
+            })
+            .then(function(dados) {
+                alert(dados.mensagem);
+                listar();
+            });
+        }
+    </script>
+</body>
+</html>
