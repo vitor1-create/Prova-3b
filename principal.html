@@ -1,23 +1,30 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Tela Principal</title>
+  <meta charset="UTF-8">
+  <title>Principal</title>
 </head>
 <body>
-    <h2>Tela Principal</h2>
-    <p><a href="veiculos.html">Cadastro de Veículos</a></p>
-    <button type="button" onclick="sair()">Logout</button>
+  <nav>
+    <a href="veiculos.html">Cadastro de Veículos</a> |
+    <button onclick="logout()">Logout</button>
+  </nav>
 
-    <script>
-        if (document.cookie.indexOf("token=") == -1) {
-            window.location.href = "login.html";
-        }
+  <h2>Tela Principal - Concessionária</h2>
+  <p>Bem-vindo ao sistema.</p>
 
-        function sair() {
-            document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-            window.location.href = "login.html";
-        }
-    </script>
+  <script>
+    const cookieToken = document.cookie.split(';').find(c => c.trim().startsWith('token='));
+    const token = cookieToken ? cookieToken.split('=')[1] : '';
+
+    if (!token) {
+      window.location.href = 'login.html';
+    }
+
+    function logout() {
+      document.cookie = 'token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/';
+      window.location.href = 'login.html';
+    }
+  </script>
 </body>
 </html>

@@ -1,46 +1,39 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Tela de Login</title>
+  <meta charset="UTF-8">
+  <title>Login</title>
 </head>
 <body>
-    <h2>Login no Sistema</h2>
-    <form>
-        <label>Usuário:</label><br>
-        <input type="text" id="usuario"><br><br>
-        
-        <label>Senha:</label><br>
-        <input type="password" id="senha"><br><br>
-        
-        <button type="button" onclick="entrar()">Entrar</button>
-    </form>
+  <h2>Login - Concessionária</h2>
+  <form id="formLogin">
+    <input type="text" id="usuario" placeholder="Usuário" required><br><br>
+    <input type="password" id="senha" placeholder="Senha" required><br><br>
+    <button type="submit">Entrar</button>
+  </form>
+  <p id="msg"></p>
 
-    <script>
-        function entrar() {
-            var usuarioVal = document.getElementById("usuario").value;
-            var senhaVal = document.getElementById("senha").value;
+  <script>
+    document.getElementById('formLogin').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const usuario = document.getElementById('usuario').value;
+      const senha = document.getElementById('senha').value;
 
-            fetch("/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ usuario: usuarioVal, senha: senhaVal })
-            })
-            .then(function(resposta) {
-                if (resposta.ok) {
-                    return resposta.json();
-                } else {
-                    alert("Dados inválidos!");
-                    return null;
-                }
-            })
-            .then(function(dados) {
-                if (dados && dados.token) {
-                    document.cookie = "token=" + dados.token + "; path=/";
-                    window.location.href = "principal.html";
-                }
-            });
-        }
-    </script>
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuario, senha })
+      });
+
+      const dados = await res.json();
+
+      if (res.ok) {
+        document.cookie = `token=${dados.token}; path=/`;
+        window.location.href = 'principal.html';
+      } else {
+        document.getElementById('msg').textContent = dados.mensagem;
+      }
+    });
+  </script>
 </body>
 </html>
