@@ -5,14 +5,11 @@ const jwt = require('jsonwebtoken');
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use(express.static(__dirname));
 
 const CHAVE_SECRETA = "minha_chave_secreta";
 const MARCAS = ["Toyota", "Volkswagen", "Ford", "Honda", "Hyundai", "Chevrolet", "Nissan", "BMW", "Mercedes-Benz", "Kia"];
 
-let veiculos = [
-    { chassi: "123", modelo: "Corolla", ano: "2020", marca: "Toyota" }
-];
+let veiculos = [];
 
 function verificarToken(req, res, next) {
     const auth = req.headers.authorization;
@@ -24,10 +21,16 @@ function verificarToken(req, res, next) {
         if (item) token = item.split('=')[1];
     }
 
-    if (!token) return res.status(401).json({ mensagem: "Acesso negado" });
+    if (!token) {
+        if (req.path.endsWith('.html')) return res.redirect('/login.html');
+        return res.status(401).json({ mensagem: "Acesso negado" });
+    }
 
     jwt.verify(token, CHAVE_SECRETA, function(err, decoded) {
-        if (err) return res.status(403).json({ mensagem: "Token inválido" });
+        if (err) {
+            if (req.path.endsWith('.html')) return res.redirect('/login.html');
+            return res.status(403).json({ mensagem: "Token inválido" });
+        }
         req.usuario = decoded;
         next();
     });
@@ -36,6 +39,16 @@ function verificarToken(req, res, next) {
 app.get('/', function(req, res) {
     res.redirect('/login.html');
 });
+
+app.get('/principal.html', verificarToken, function(req, res) {
+    res.sendFile(__dirname + '/principal.html');
+});
+
+app.get('/veiculos.html', verificarToken, function(req, res) {
+    res.sendFile(__dirname + '/veiculos.html');
+});
+
+app.use(express.static(__dirname));
 
 app.post('/login', function(req, res) {
     const { usuario, senha } = req.body;
